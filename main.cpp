@@ -10,6 +10,12 @@ const string PT_MODE = "puntuaction";
 const char NULL_VALUE = 0;
 string mode = UC_MODE;
 
+bool isDigitOrSeparator(char c){
+  int n = c - '0';
+
+  return (n >= 0 && n <=9) || (n == -4);
+}
+
 string nextMode(){
 
   if(mode == UC_MODE){
@@ -84,10 +90,6 @@ char decode_punctuaction(int num){
 
 char decode(int num){
 
-  if (mode == UC_MODE){
-    return decode_uppercase(num);
-  }
-
   if (mode == LC_MODE){
     return decode_lowercase(num);
   }
@@ -96,6 +98,8 @@ char decode(int num){
     return decode_punctuaction(num);
   }
 
+  return decode_uppercase(num);
+
 }
 
 void read(string msg){
@@ -103,27 +107,45 @@ void read(string msg){
   string num;
   const char SEPARATOR = ',';
 
+  msg.append({SEPARATOR});
+
   for (int i = 0; i < msg.length(); i++){
 
     char c = msg.at(i);
 
-    if (c == SEPARATOR){
-      
-      int n = stoi(num);
+    if(!isDigitOrSeparator(c)){
 
-      cout << decode(n) << endl;
+      cout << endl <<  "The " << c << " character was found, which is not valid for a secret message";
+      break;
+    }
+
+    if (c == SEPARATOR){
+      int n = stoi(num);
+      char decoded = decode(n);
+      if(decoded != NULL_VALUE){
+        cout << decoded;
+      }
       num.clear();
     } else {
       num.append({c});
     }
   }
+
+  cout << endl;
 }
 
 
 
-int main(){
+int main(int argc, char* argv[]){
 
-  read("1,2,3,27,1,2,27,9,10,11,12,18,28,29");
+  if (argc != 2){
+    cout << "The secret message was not provided" << endl;
+    return -1;
+  }
+
+  string msg = argv[1];
+
+  read(msg);
 
   return 0;
 }
