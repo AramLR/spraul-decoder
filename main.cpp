@@ -4,6 +4,10 @@
 using namespace std;
 
 const char SEPARATOR = ',';
+const string UC_MODE = "uppercase";
+const string LC_MODE = "lowercase";
+const string PT_MODE = "puntuaction";
+string mode = "uppercase";
 
 bool isCharValid(char c){
 
@@ -12,23 +16,25 @@ bool isCharValid(char c){
   return c_num >= 0 && c_num <= 9;
 }
 
-char decode(int num, char modifier){
-
+char decode_uppercase(int num){
   int code = num % 27;
+  char modifier = '@';
 
   return code + modifier;
 }
 
-char decode_uppercase(int num){
-  return decode(num, '@');
-}
-
 char decode_lowercase(int num){
-  return decode(num, '`');
+  int code = num % 27;
+  char modifier = '`';
+
+  return code + modifier;
 }
 
 char decode_punctuaction(int num){
-  switch (num%9)
+
+  int code = num % 9;
+
+  switch (code)
   {
   case 1:
     return '!';
@@ -49,10 +55,21 @@ char decode_punctuaction(int num){
   }
 }
 
-char mode_decode(int num){
-  return decode_uppercase(num);
-}
+char decode(int num){
 
+  if (mode == UC_MODE){
+    return decode_uppercase(num);
+  }
+
+  if (mode == LC_MODE){
+    return decode_lowercase(num);
+  }
+
+  if (mode == PT_MODE){
+    return decode_punctuaction(num);
+  }
+
+}
 
 void read(string msg){
 
@@ -67,7 +84,7 @@ void read(string msg){
       
       int n = stoi(num);
 
-      cout << mode_decode(n) << endl;
+      cout << decode(n) << endl;
       num.clear();
     } else {
       num.append({c});
